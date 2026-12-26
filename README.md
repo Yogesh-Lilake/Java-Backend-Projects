@@ -28,6 +28,17 @@ Each project focuses on specific concepts and practical implementation. Every pr
 
 ## Learning Roadmap & Projects
 
+### 01. Core Java & OOP
+
+Fundamentals of Java programming and Object-Oriented Programming.
+
+| Project                                                                 | Description                                      | Status      |
+|---                                                                      |---                                                     |---          |
+| [Student Management System](/01-core-java/Student-Management-System/)  | A console-based application to manage student records. | ![Completed](https://img.shields.io/badge/Completed-00FF00)  |
+| Bank Account Management System                                         | An application demostrating banking operations and execution hanfling. | ![In Progress](https://img.shields.io/badge/In_Progress-0969DA) |
+
+**Concepts:** Java fundamentals, classes, objects, constructors, encapsulation, inheritance, polymorphism, abstraction, interfaces, methods, and arrays.
+
 ---
 
 ## Technology Stack
@@ -70,6 +81,11 @@ Java-Backend-Projects/
 ├── README.md
 ├── .gitignore
 │
+├── 01-core-java/
+│   ├── student-management-system/
+│   │   ├── README.md
+│   │   ├── .gitignore
+│   │   └── src/
 ```
 
 ---
