@@ -111,7 +111,7 @@ public class Main {
             return;
         }
 
-        String name = InputUtil.readString(scanner, "Enter Student Name: ");
+        String name = InputUtil.readName(scanner, "Enter Student Name: ");
         String email = InputUtil.readEmail(scanner, "Enter Student Email: ");
         String course = InputUtil.readString(scanner, "Enter Student Course: ");
         double marks = InputUtil.readMarks(scanner, "Enter Student Marks: ");

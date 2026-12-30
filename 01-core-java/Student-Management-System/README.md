@@ -22,7 +22,7 @@ A console-based Student Management System developed using **Core Java** and Obje
 | OOP | Object-oriented application design |
 | ArrayList | In-memory student record storage |
 | Scanner | Console input handling |
-| Regular Expressions (Regex) | Email format validation |
+| Regular Expressions (Regex) | Name & Email format validation |
 | Exception Handling | Handle invalid inputs |
 | Git & GitHub | Version control |
 
@@ -78,6 +78,7 @@ The application implements the following validations:
 - Student ID must be a positive integer.
 - Student IDs must be unique.
 - Student name, email, and course cannot be empty.
+- Student name follow a basic name format.
 - Email must follow a basic email format.
 - Marks must be between `0` and `100`.
 - Non-finite numeric values such as `NaN` and `Infinity` are rejected.

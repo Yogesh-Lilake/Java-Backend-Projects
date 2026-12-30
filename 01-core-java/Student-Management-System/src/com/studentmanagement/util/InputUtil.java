@@ -116,6 +116,43 @@ public class InputUtil {
         }
     }
 
+    /**
+     * Read and validates a student's name.
+     *
+     * @param sc Scanner object used to read input
+     * @param message prompt message displayed to the user
+     * @return A valid student name containing only letters and single spaces.
+     */
+    public static String readName(Scanner sc, String message) {
+
+        while (true) {
+            System.out.println(message);
+
+            String name = sc.nextLine().trim();
+
+            if (nameValidation(name)) {
+                return name;
+            }
+
+            System.out.println("Invalid name! Name must contain only letters and spaces.");
+        }
+    }
+
+    /**
+     * Validates a student name using a basic regular expression.
+     *
+     * @param name used to read input
+     * @return true if valid name; otherwise false
+     */
+    public static boolean nameValidation(String name) {
+        String nameRegex = "^[A-Za-z]+( [A-Za-z]+)*$";
+
+        if (name.matches(nameRegex)) {
+            return true;
+        }
+
+        return false;
+    }
 
     /**
      * Reads and validates an email address using a basic regular expression.
