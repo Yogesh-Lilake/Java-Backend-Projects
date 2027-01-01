@@ -5,9 +5,11 @@
 
 The Bank Account Management System is a console-based Java application designed to perform basic banking operations.
 
-The application will follow a modular design by separating presentation, business logic, data models, exception handling, and file storage.
+The application will follow a modular design by separating presentation, business logic, data models, exception handling, input validation and file storage.
 
 The system will use Java Collections to manage accounts in memory and Java File I/O to persist account and transaction information.
+
+The project also uses enumerations for account types and transaction types, along with reusable input utility methods to validate user input.
 
 ---
 
@@ -18,38 +20,40 @@ The application will follow a simple layered architecture.
 ### 2.1 Architecture Overview
 
 ```text
-             User
-              |
-              v
-       +--------------+
-       |    Main      |
-       | Presentation |
-       +--------------+
-              |
-              v
-       +--------------+
-       |     Bank     |
-       | Business     |
-       | Logic        |
-       +--------------+
-          |        |
-          v        v
-   +------------+  +-------------+
-   | BankAccount|  | Transaction |
-   |   Model    |  |    Model    |
-   +------------+  +-------------+
-          |
-          v
-   +--------------+
-   | FileManager  |
-   | Data Storage |
-   +--------------+
-          |
-          v
-   +----------------------+
-   | accounts.txt         |
-   | transactions.txt     |
-   +----------------------+
+                  User
+                   |
+                   v
+          +----------------+
+          |     Main       |
+          |  Presentation  |
+          +----------------+
+                   |
+             +-----+------+
+             |            |
+             v            v
+      +-------------+  +-------------+
+      |  InputUtil  |  |    Bank     |
+      | Input       |  |  Business   |
+      | Validation  |  |   Logic     |
+      +-------------+  +-------------+
+                            |
+                  +---------+---------+
+                  |         |         |
+                  v         v         v
+             +---------+ +---------+ +------------+
+             |  Bank   | |Transaction| |FileManager|
+             | Account | |   Model   | |Data Storage|
+             +---------+ +---------+ +------------+
+                  |         |
+                  +----+----+
+                       |
+                       v
+              +-------------------+
+              |    File Storage   |
+              |                   |
+              | accounts.txt      |
+              | transactions.txt  |
+              +-------------------+
 ```
 
 ### 2.2 Architecture Responsibilities
@@ -58,8 +62,8 @@ The application will follow a simple layered architecture.
 |---|---|
 | Presentation | Accept user input and display results |
 | Service | Implement banking operations and business rules |
-| Model | Represent bank accounts and transactions |
-| Util | Handle file reading and writing |
+| Model | Represent bank accounts, accounts types, transactions and transactions types |
+| Util | Provide reusable input reading and validation methods, and Handle file reading and writing |
 | Exception | Represent application-specific errors |
 
 ---
@@ -76,7 +80,9 @@ Bank-Account-Management-System/
 │       │
 │       ├── model/
 │       │   ├── BankAccount.java
-│       │   └── Transaction.java
+│       │   ├── AccountType.java
+│       │   ├── Transaction.java
+│       │   └── TransactionType.java    
 │       │
 │       ├── service/
 │       │   └── Bank.java
@@ -86,9 +92,11 @@ Bank-Account-Management-System/
 │       │   ├── InvalidAmountException.java
 │       │   ├── InsufficientBalanceException.java
 │       │   ├── InvalidTransferException.java
+│       │   ├── InvalidNameException.java.java
 │       │   └── DuplicateAccountException.java
 │       │
 │       └── util/
+│           ├── InputUtil.java
 │           └── FileManager.java
 │
 ├── data/
@@ -120,7 +128,7 @@ Acts as the entry point of the application and handles interaction with the user
 Expected responsibilities:
 
 - Display the banking menu.
-- Accept user input.
+- Accept user input through InputUtil.
 - Call appropriate methods from the `Bank` service.
 - Display account and transaction information.
 - Handle user-facing exceptions.
@@ -154,7 +162,28 @@ Represents an individual bank account.
 
 The balance should remain private. It must not be modified directly by unrelated classes.
 
-### 4.3 Transaction.java
+### 4.3 TransactionType.java
+
+Define the available types of bank accounts using a Java enum.
+
+**Enum constants**
+
+```text
+public enum AccountType {
+    SAVINGS,
+    CURRENT
+}
+```
+
+**Purpose:**
+- Restricts account types to predefined values.
+- Prevents arbitrary account type strings from being stored.
+- Improves type safety.
+- Makes account type validation easier.
+
+The AccountType enum is used by BankAccount to identify the type of account.
+
+### 4.4 Transaction.java
 
 **Package:** `com.bank.model`
 
@@ -203,7 +232,29 @@ When account 1002 views its history, the same transaction appears as an incoming
 
 The system should not create two separate transaction records for the same transfer.
 
-### 4.4 Bank.java
+### 4.5 TransactionType.java
+
+Define the available types of transactions using a Java enum.
+
+**Enum constants**
+
+```text
+public enum TransactionType {
+    DEPOSIT,
+    WITHDRAW,
+    TRANSFER
+}
+```
+
+**Purpose:**
+- Restricts transaction types to predefined values.
+- Avoids inconsistent transaction type strings.
+- Improves type safety.
+- Makes transaction type validation easier.
+
+The AccountType enum is used by BankAccount to identify the type of account.
+
+### 4.6 Bank.java
 
 **Package:** `com.bank.service`
 
@@ -215,6 +266,10 @@ Contains the main banking business logic and manages accounts and transactions.
 
 - `Map<String, BankAccount>` to manage accounts using account numbers as keys.
 - `List<Transaction>` to maintain transaction records.
+
+**Expected properties:**
+- `FileManager fileManager` create object without initialize.
+- `nextAccountNumber` to generate next account number.
 
 **Expected methods:**
 
@@ -241,7 +296,57 @@ Contains the main banking business logic and manages accounts and transactions.
 
 The operation should be designed so that a failed transfer does not leave only one account updated. Persistence failures must also be considered before treating a transfer as successfully completed.
 
-### 4.5 FileManager.java
+### 4.7 InputUtil.java
+
+**Package:** `com.bank.util`
+
+**Responsibility:**
+
+Provides reusable methods for reading anf validating console input.
+
+The InputUtil class reduces repeated input-handling code in Main and keeps user input validation separate from banking business logic.
+
+**Expected methods:**
+
+| Methods | Responsibility |
+|---       |---            |
+| `readInteger()` | Reads a positive and handles invalid numeric input |
+| `readString()` | Reads a non-empty string |
+| `readAccountType()` | Displays available account types and validates the entered type |
+| `readBigDecimal()` | Reads a decimal number and handles invalid numeric input |
+| `readName()` | Reads an account holder name and validates its format |
+| `nameValidation()` | Checks whether a name matches the required regular expression |
+
+**Name validation rule:**
+```text
+String nameRegex = "^[A-Za-z]+( [A-Za-z]+)*$";
+```
+
+This regular expression allows:
+- English letters.
+- Multiple name parts separated by a single space.
+- No leading or trailing spaces after trimming.
+
+**Example**
+| Input | Result|
+|---       |---            |
+| `Yogesh` | Valid |
+| `Yogesh Lilake` | Valid |
+| `Yogesh Dinesh Lilake` | Valid |
+| `Yogesh123` | Invalid |
+| `Yogesh@` | Invalid |
+| `Yogesh  Lilake` | Invalid |
+| `12345` | Invalid |
+| `^%$%&^%&` | Invalid |
+
+**Input validation considerations:**
+- Integer input must be positive.
+- String input must not be empty.
+- Account type must match a predefined `enum` value.
+- Decimal input must be a valid `BigDecimal`.
+- Account holder name must match the specified regular expression.
+
+### 4.8 FileManager.java
 
 **Package:** `com.bank.util`
 
@@ -266,7 +371,7 @@ data/
 
 The `FileManager` should be responsible for file operations rather than implementing banking business rules.
 
-### 4.6 Custom Exception Classes
+### 4.9 Custom Exception Classes
 
 **Package:** `com.bank.exception`
 
@@ -279,6 +384,7 @@ The application will use custom exceptions to represent specific banking errors.
 | `InsufficientBalanceException` | Available balance is insufficient |
 | `InvalidTransferException` | Transfer operation is invalid |
 | `DuplicateAccountException` | Account number already exists |
+| `InvalidNameException` | Account holder name does not satisfy validation rules |
 
 These exceptions will help separate error handling from normal banking operations.
 
@@ -304,7 +410,23 @@ One `Bank` object manages multiple `BankAccount` objects.
     A1    A2    A3
 ```
 
-### 5.2 BankAccount and Transaction
+### 5.2 BankAccount and AccountType
+
+**Relationship:** Has-a association
+
+Each `BankAccount` has one `AccountType` value.
+
+For example, an account can be a SAVINGS account or a CURRENT account.
+
+### 5.3 Transaction and TransactionType
+
+**Relationship:** Has-a association
+
+Each `Transaction` has one `TransactionType` value.
+
+For example, DEPOSIT, WITHDRAW, or TRANSFER.
+
+### 5.4 BankAccount and Transaction
 
 **Relationship:** One-to-Many (logical relationship)
 
@@ -324,19 +446,25 @@ Account 1001
      +---- Transfer to 1002
 ```
 
-### 5.3 Main and Bank
+### 5.5 Main and Bank
 
 **Relationship:** Dependency
 
 The `Main` class uses the `Bank` service to perform banking operations.
 
-### 5.4 Bank and FileManager
+### 5.6 Main and InputUtil
+
+**Relationship:** Dependency
+
+The `Main` class uses `InputUtil` to read and validate console input.
+
+### 5.7 Bank and FileManager
 
 **Relationship:** Dependency
 
 The `Bank` service uses `FileManager` to load and save application data.
 
-### 5.5 Bank and Transaction
+### 5.8 Bank and Transaction
 
 **Relationship:** One-to-Many
 
@@ -365,6 +493,14 @@ accountNumber,accountHolderName,accountType,balance
 1002,Rahul,CURRENT,3000.00
 1003,Amit,SAVINGS,8000.00
 ```
+
+**Storage implementation:**
+
+- The current file implementation Base64-encodes account numbers and account holder names before writing records.
+- Therefore, the physical file representation differs from the logical examples above.
+- The application decodes these fields when loading account records.
+- Base64 is an encoding format, not encryption, and must not be treated as a security mechanism.
+
 
 ### 6.2 Transaction Storage
 
@@ -399,6 +535,7 @@ The examples use empty fields where an account number is not applicable.
 - Preserve existing records when adding new records.
 - Handle missing and invalid files.
 - Use a consistent serialization and parsing strategy.
+- Handle fields containing delimiters using a suitable encoding or escaping strategy.
 
 Since fields such as descriptions may contain commas, a proper escaping or serialization strategy must be used rather than relying on a simple comma split.
 
@@ -413,6 +550,12 @@ User
  |
  v
 Main
+ |
+ v
+InputUtil
+ |
+ v
+Read and validate account details
  |
  v
 Bank.createAccount()
@@ -445,6 +588,12 @@ User
 Main
  |
  v
+InputUtil
+ |
+ v
+Read account number and amount
+ |
+ v
 Bank.deposit()
  |
  v
@@ -473,6 +622,12 @@ User
  |
  v
 Main
+ |
+ v
+InputUtil
+ |
+ v
+Read account number and amount
  |
  v
 Bank.withdraw()
@@ -506,6 +661,12 @@ User
  |
  v
 Main
+ |
+ v
+InputUtil
+ |
+ v
+Read account number and amount
  |
  v
 Bank.transfer()
@@ -549,6 +710,12 @@ User
 Main
  |
  v
+InputUtil
+ |
+ v
+Read account number
+ |
+ v 
 Bank.getTransactionHistory()
  |
  v
@@ -582,7 +749,10 @@ The application will validate user input and banking operations.
 | Account number | Must exist |
 | Account creation | Must generate a unique number |
 | Account holder name | Must not be empty |
-| Account type | Must be valid |
+| Account type | Must be a valid enum value |
+| Integer input | Must be a positive integer |
+| String input | Must be a positive integer | 
+| Decimal input | Must be a positive integer |
 | Deposit amount | Must be greater than zero |
 | Withdrawal amount | Must be greater than zero |
 | Transfer amount | Must be greater than zero |
@@ -590,6 +760,7 @@ The application will validate user input and banking operations.
 | Transfer balance | Sender must have sufficient balance |
 | Transfer accounts | Sender and receiver must be different |
 | Transaction ID | Must be unique |
+| File recods | Must follow the expected recode format |
 | File operations | Must handle read/write errors |
 
 Custom exceptions will be used for banking-specific validation failures.
@@ -608,19 +779,27 @@ Account properties will be private, and balance modifications will happen throug
 
 `BigDecimal` will be used instead of `double` for monetary calculations to avoid common floating-point precision issues.
 
-### 9.3 Collections
+### 9.3 Enumerations
+
+`AccountType` and `TransactionType` will restrict values to predefined constants and improve type safety.
+
+### 9.4 Collections
 
 A `Map` will manage accounts by account number, while a `List` will maintain transaction records.
 
-### 9.4 Separation of Concerns
+### 9.5 Separation of Concerns
 
 Each class will have a specific responsibility. Presentation, business logic, data models, exceptions, and file operations will remain separate.
 
-### 9.5 Transaction Tracking
+### 9.6 Input Validation
+
+Reusable input validation methods will be maintained in `InputUtil` to avoid duplicated console input logic.
+
+### 9.7 Transaction Tracking
 
 Every successful banking operation will have a unique transaction ID. Transfers will contain both sender and receiver account numbers in one transaction record.
 
-### 9.6 Data Consistency
+### 9.8 Data Consistency
 
 Balance changes and transaction records must remain consistent. The application should validate operations before modifying balances and use a safe persistence strategy, such as writing updated data to temporary files before replacing existing files.
 
@@ -646,6 +825,6 @@ The application can be extended with:
 
 This system design provides a foundation for implementing a modular banking application using Core Java.
 
-The design emphasizes Object-Oriented Programming, account management, transaction tracking, data persistence, exception handling, and consistency during money transfers.
+The design emphasizes Object-Oriented Programming, account management, transaction tracking, enum-based type safety, data persistence, exception handling, and consistency during money transfers.
 
 The project can later be extended into a database-driven backend application using Spring Boot.
