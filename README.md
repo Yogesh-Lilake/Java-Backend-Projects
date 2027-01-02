@@ -35,9 +35,19 @@ Fundamentals of Java programming and Object-Oriented Programming.
 | Project                                                                 | Description                                      | Status      |
 |---                                                                      |---                                                     |---          |
 | [Student Management System](/01-core-java/Student-Management-System/)  | A console-based application to manage student records. | ![Completed](https://img.shields.io/badge/Completed-00FF00)  |
-| Bank Account Management System                                         | An application demostrating banking operations and execution hanfling. | ![In Progress](https://img.shields.io/badge/In_Progress-0969DA) |
+| [Bank Account Management System](/01-core-java/Bank-Account-Management-System)                                        | An application demostrating banking operations and execution hanfling. | ![In Progress](https://img.shields.io/badge/Completed-00FF00) |
 
 **Concepts:** Java fundamentals, classes, objects, constructors, encapsulation, inheritance, polymorphism, abstraction, interfaces, methods, and arrays.
+
+### 02. Collections & Generics
+
+Understanding Java Collections Framework and generic programming.
+
+| Project                                                                 | Description                                      | Status      |
+|---                                                                      |---                                                     |---          |
+| [Library Management System](/02-collections-and-generics-java/Library-Management-System/)  | Manage books, members, searching, issuing and returning books. | ![Completed](https://img.shields.io/badge/In_Progress-0969DA)  |
+
+**Concepts:** LinkedList, HashSet, HashMap, Queue, Stack, Generics, Iterator, Comparable and Comparator.
 
 ---
 
@@ -83,6 +93,18 @@ Java-Backend-Projects/
 │
 ├── 01-core-java/
 │   ├── student-management-system/
+│   │   ├── README.md
+│   │   ├── .gitignore
+│   │   └── src/
+│   └── Bank-Account-Management-System/
+│       ├── README.md
+│       ├── .gitignore
+│       ├── data/
+│       ├── docs/
+│       └── src/
+│   
+├── 02-collections-and-generics-java/
+│   ├── Library-Management-System/
 │   │   ├── README.md
 │   │   ├── .gitignore
 │   │   └── src/
